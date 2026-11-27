@@ -1,0 +1,10 @@
+{
+  "name": "23.11. APP TOÁN  -  Thầy Thắng - 0977603603",
+  "description": "Ứng dụng giải toán thông minh nhận diện ảnh/file, giải chi tiết chuẩn BGD\u0026ĐT với LaTeX, gia sư tương tác, lộ trình ôn luyện, gamification, báo cáo phụ huynh và kết nối giáo viên.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
