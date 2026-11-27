@@ -870,11 +870,11 @@ export const AgeProblemVisualizer: React.FC<AgeProblemVisualizerProps> = ({
                     </p>
 
                     {/* Sơ đồ đoạn thẳng chuẩn SGK (Chia phần bằng nhau + Ngoặc hiệu) */}
-                    <div className="ml-2 sm:ml-4 p-4 bg-white rounded-xl border border-rose-200 overflow-x-auto">
-                      <div className="min-w-[420px] max-w-xl space-y-4 py-1">
+                    <div className="ml-0 sm:ml-4 p-3 sm:p-4 bg-white rounded-xl border border-rose-200">
+                      <div className="w-full max-w-xl space-y-4 py-1">
                         {/* Dòng 1: Tuổi người nhỏ (1 phần) */}
-                        <div className="flex items-center gap-3">
-                          <div className="w-28 text-right font-bold text-slate-800 text-sm shrink-0">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <div className="w-20 sm:w-28 text-right font-bold text-slate-800 text-xs sm:text-sm shrink-0">
                             Tuổi {p2Name.toLowerCase()} khi đó:
                           </div>
                           <div className="flex-1 flex items-center">
@@ -882,7 +882,7 @@ export const AgeProblemVisualizer: React.FC<AgeProblemVisualizerProps> = ({
                               style={{ width: `${(1 / targetRatio) * 100}%` }}
                               className="relative flex flex-col items-center"
                             >
-                              <div className="text-xs font-bold text-rose-700 mb-0.5">? tuổi</div>
+                              <div className="text-xs font-bold text-rose-700 mb-0.5 whitespace-nowrap">? tuổi</div>
                               <div className="w-full h-3 flex items-center">
                                 <div className="w-1 h-4 bg-slate-900" />
                                 <div className="flex-1 h-1 bg-rose-600" />
@@ -893,8 +893,8 @@ export const AgeProblemVisualizer: React.FC<AgeProblemVisualizerProps> = ({
                         </div>
 
                         {/* Dòng 2: Tuổi người lớn (targetRatio phần) + Ngoặc hiệu */}
-                        <div className="flex items-start gap-3">
-                          <div className="w-28 text-right font-bold text-slate-800 text-sm shrink-0 pt-1">
+                        <div className="flex items-start gap-2 sm:gap-3">
+                          <div className="w-20 sm:w-28 text-right font-bold text-slate-800 text-xs sm:text-sm shrink-0 pt-1">
                             Tuổi {p1Name.toLowerCase()} khi đó:
                           </div>
                           <div className="flex-1">

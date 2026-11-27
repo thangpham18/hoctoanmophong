@@ -19,7 +19,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { GradeLevel } from '../../types';
-import { MathFraction, MathOp } from './MathFraction';
+import { MathFraction, MathOp, MathText } from './MathFraction';
 
 interface FractionSeriesVisualizerProps {
   onSelectProblemToSolve: (problemText: string, grade?: GradeLevel) => void;
@@ -536,9 +536,9 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                   <button
                     key={item.key}
                     onClick={() => handleLoadPreset(item.key)}
-                    className="px-2.5 py-1 rounded-lg border border-purple-200 bg-purple-50/60 hover:bg-purple-600 hover:text-white hover:border-purple-600 font-mono text-xs text-slate-800 transition cursor-pointer shadow-2xs"
+                    className="px-2.5 py-1.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-600 hover:text-white hover:border-purple-600 font-mono text-xs text-slate-800 transition cursor-pointer shadow-2xs text-left"
                   >
-                    {item.label}
+                    <MathText text={item.label} />
                   </button>
                 ))}
               </div>
@@ -646,16 +646,24 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs px-2.5 py-1 rounded-full bg-purple-800/80 text-purple-200 font-bold border border-purple-600/50">
                     Khoảng cách mẫu k = {seriesData.k}
                   </span>
-                  <span className={`text-xs px-2.5 py-1 rounded-full font-bold border ${
+                  <span className={`text-xs px-2.5 py-1 rounded-full font-bold border inline-flex items-center gap-1 ${
                     seriesData.isScaled
                       ? 'bg-amber-900/60 text-amber-300 border-amber-500/50'
                       : 'bg-emerald-900/60 text-emerald-300 border-emerald-500/50'
                   }`}>
-                    {seriesData.isScaled ? `Tử m = ${seriesData.m} (Rút ${seriesData.m}/${seriesData.k})` : `Tử m = k = ${seriesData.m} (Chuẩn)`}
+                    {seriesData.isScaled ? (
+                      <>
+                        <span>Tử m = {seriesData.m} (Rút</span>
+                        <MathFraction num={seriesData.m} den={seriesData.k} />
+                        <span>)</span>
+                      </>
+                    ) : (
+                      `Tử m = k = ${seriesData.m} (Chuẩn)`
+                    )}
                   </span>
                 </div>
               </div>
@@ -696,16 +704,18 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
               {/* Step 2: Telescoping Expansion (Tách thành hiệu hai phân số) */}
               <div className="p-4 bg-slate-950 rounded-2xl border border-purple-500/30 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="text-xs font-bold text-purple-200 flex items-center gap-1.5">
-                    <span className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-black">
+                  <div className="text-xs font-bold text-purple-200 flex flex-wrap items-center gap-1.5">
+                    <span className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-black shrink-0">
                       {seriesData.isScaled ? '2' : '1'}
                     </span>
                     <span>Tách từng phân số thành hiệu:</span>
-                    <MathFraction num={seriesData.k} den="a × (a + k)" className="text-yellow-300" barColor="border-yellow-300" />
-                    <MathOp className="text-purple-300">=</MathOp>
-                    <MathFraction num="1" den="a" className="text-yellow-300" barColor="border-yellow-300" />
-                    <MathOp className="text-rose-300">−</MathOp>
-                    <MathFraction num="1" den="a + k" className="text-yellow-300" barColor="border-yellow-300" />
+                    <span className="inline-flex items-center">
+                      <MathFraction num={seriesData.k} den="a × (a + k)" className="text-yellow-300" barColor="border-yellow-300" />
+                      <MathOp className="text-purple-300">=</MathOp>
+                      <MathFraction num="1" den="a" className="text-yellow-300" barColor="border-yellow-300" />
+                      <MathOp className="text-rose-300">−</MathOp>
+                      <MathFraction num="1" den="a + k" className="text-yellow-300" barColor="border-yellow-300" />
+                    </span>
                   </div>
 
                   <button
@@ -721,7 +731,16 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                 <div className="p-3.5 bg-purple-950/50 rounded-xl font-mono text-xs sm:text-sm text-slate-200 space-y-3 overflow-x-auto">
                   <div className="flex flex-wrap items-center gap-1.5 leading-relaxed">
                     <span className="inline-flex items-center self-center font-bold">
-                      {seriesData.isScaled ? `S = ${seriesData.m}/${seriesData.k} × [` : 'S = '}
+                      {seriesData.isScaled ? (
+                        <>
+                          <span>S =</span>
+                          <MathFraction num={seriesData.m} den={seriesData.k} className="text-yellow-300" barColor="border-yellow-300" />
+                          <MathOp>×</MathOp>
+                          <span>[</span>
+                        </>
+                      ) : (
+                        'S = '
+                      )}
                     </span>
 
                     {/* Term 1 */}
@@ -775,13 +794,21 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                   </div>
 
                   {/* Visual cancellation indicator banner */}
-                  <div className="p-2.5 bg-purple-900/40 border border-purple-500/30 rounded-lg text-xs text-purple-200 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-yellow-400" />
-                      Tất cả các phân số trung gian (-1/{seriesData.terms[0].b} + 1/{seriesData.terms[1].a}, ...) đều triệt tiêu nhau = 0!
+                  <div className="p-2.5 bg-purple-900/40 border border-purple-500/30 rounded-lg text-xs text-purple-200 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                      <Zap className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
+                      <span>Tất cả các phân số trung gian (</span>
+                      <MathOp className="text-rose-300">−</MathOp>
+                      <MathFraction num="1" den={seriesData.terms[0].b} />
+                      <MathOp>+</MathOp>
+                      <MathFraction num="1" den={seriesData.terms[1].a} />
+                      <span>, ...) đều triệt tiêu nhau = 0!</span>
                     </span>
-                    <span className="font-bold text-yellow-300">
-                      Chỉ còn: 1/{seriesData.start} - 1/{seriesData.end}
+                    <span className="font-bold text-yellow-300 inline-flex items-center gap-1">
+                      <span>Chỉ còn:</span>
+                      <MathFraction num="1" den={seriesData.start} />
+                      <MathOp className="text-rose-300">−</MathOp>
+                      <MathFraction num="1" den={seriesData.end} />
                     </span>
                   </div>
                 </div>
@@ -835,8 +862,14 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                   </span>
                 </div>
 
-                <div className="text-xs text-purple-200 pt-1">
-                  Giá trị rút gọn tối giản = <strong className="text-yellow-300 font-mono text-sm">{seriesData.finalSimp.num}/{seriesData.finalSimp.den}</strong>
+                <div className="text-xs text-purple-200 pt-1 flex items-center justify-center gap-1.5">
+                  <span>Giá trị rút gọn tối giản =</span>
+                  <MathFraction
+                    num={seriesData.finalSimp.num}
+                    den={seriesData.finalSimp.den}
+                    className="text-yellow-300 font-bold text-sm"
+                    barColor="border-yellow-300"
+                  />
                 </div>
               </div>
             </div>
@@ -861,7 +894,7 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                Bài 3a: M = 1/12 + 1/20 + 1/30 + 1/42 + ... + 1/90
+                <MathText text="Bài 3a: M = 1/12 + 1/20 + 1/30 + 1/42 + ... + 1/90" />
               </button>
               <button
                 onClick={() => {
@@ -874,7 +907,7 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                Bài 3b: N = 1/4 + 1/28 + 1/70 + ... + 1/10300
+                <MathText text="Bài 3b: N = 1/4 + 1/28 + 1/70 + ... + 1/10300" />
               </button>
             </div>
 
@@ -884,11 +917,11 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                 <span className="text-xs font-mono text-purple-300 uppercase tracking-wide">
                   Đề bài đang xét:
                 </span>
-                <div className="text-lg font-mono font-bold text-yellow-300 mt-1">
+                <div className="text-base sm:text-lg font-mono font-bold text-yellow-300 mt-1">
                   {hiddenInputMode === '3a' ? (
-                    <span>M = 1/12 + 1/20 + 1/30 + 1/42 + 1/56 + 1/72 + 1/90</span>
+                    <MathText text="M = 1/12 + 1/20 + 1/30 + 1/42 + 1/56 + 1/72 + 1/90" />
                   ) : (
-                    <span>N = 1/4 + 1/28 + 1/70 + ... + 1/10300</span>
+                    <MathText text="N = 1/4 + 1/28 + 1/70 + ... + 1/10300" />
                   )}
                 </div>
               </div>
@@ -1004,7 +1037,7 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                       <MathFraction num="1" den="100 × 103" />
                     </p>
                     <p className="text-purple-300">
-                      Vì khoảng cách giữa 2 thừa số ở mẫu là 3 (4 − 1 = 3), ta nhân cả 2 vế với 3 (hoặc rút 1/3 ra ngoài):
+                      <MathText text="Vì khoảng cách giữa 2 thừa số ở mẫu là 3 (4 − 1 = 3), ta nhân cả 2 vế với 3 (hoặc rút 1/3 ra ngoài):" />
                     </p>
                     <p className="text-slate-200 pl-4 flex items-center flex-wrap">
                       <span>3 × N =</span>
@@ -1039,8 +1072,8 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
               {/* Final Answer Banner */}
               <div className="p-3.5 bg-gradient-to-r from-purple-950 to-indigo-950 rounded-xl border border-yellow-400/60 text-center">
                 <span className="text-xs text-purple-200 block">Đáp số chính xác:</span>
-                <span className="font-mono text-xl text-yellow-300 font-black">
-                  {hiddenInputMode === '3a' ? 'M = 7/30' : 'N = 34/103'}
+                <span className="font-mono text-xl text-yellow-300 font-black inline-flex items-center justify-center">
+                  {hiddenInputMode === '3a' ? <MathText text="M = 7/30" /> : <MathText text="N = 34/103" />}
                 </span>
               </div>
             </div>
@@ -1062,8 +1095,8 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                <span className="block font-bold">Bài 4a:</span>
-                <span className="font-mono text-xs opacity-90">2/3 + 2/15 + ... + 2/x(x+2) = 398/399</span>
+                <span className="block font-bold mb-1">Bài 4a:</span>
+                <span className="font-mono text-xs opacity-90"><MathText text="2/3 + 2/15 + ... + 2/x(x+2) = 398/399" /></span>
               </button>
 
               <button
@@ -1074,8 +1107,8 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                <span className="block font-bold">Bài 4b:</span>
-                <span className="font-mono text-xs opacity-90">1/(1×5) + ... + 1/x(x+4) = 11/45</span>
+                <span className="block font-bold mb-1">Bài 4b:</span>
+                <span className="font-mono text-xs opacity-90"><MathText text="1/(1×5) + ... + 1/x(x+4) = 11/45" /></span>
               </button>
 
               <button
@@ -1086,8 +1119,8 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                <span className="block font-bold">Bài 4c:</span>
-                <span className="font-mono text-xs opacity-90">1/10 + 1/40 + ... + 1/x(x+3) = 33/202</span>
+                <span className="block font-bold mb-1">Bài 4c:</span>
+                <span className="font-mono text-xs opacity-90"><MathText text="1/10 + 1/40 + ... + 1/x(x+3) = 33/202" /></span>
               </button>
 
               <button
@@ -1098,8 +1131,8 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                <span className="block font-bold">Bài 5a:</span>
-                <span className="font-mono text-xs opacity-90">x - (2/(3×5) + ... + 2/(97×99)) = 1/99</span>
+                <span className="block font-bold mb-1">Bài 5a:</span>
+                <span className="font-mono text-xs opacity-90"><MathText text="x - (2/(3×5) + ... + 2/(97×99)) = 1/99" /></span>
               </button>
             </div>
 
@@ -1109,11 +1142,11 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                 <span className="text-xs font-mono text-purple-300 uppercase tracking-wide">
                   Phương trình tìm x:
                 </span>
-                <div className="text-lg font-mono font-bold text-yellow-300 mt-1">
-                  {findXMode === '4a' && '2/3 + 2/15 + 2/35 + ... + 2/(x × (x + 2)) = 398/399'}
-                  {findXMode === '4b' && '1/(1 × 5) + 1/(5 × 9) + 1/(9 × 13) + ... + 1/(x × (x + 4)) = 11/45'}
-                  {findXMode === '4c' && '1/10 + 1/40 + 1/88 + ... + 1/(x × (x + 3)) = 33/202'}
-                  {findXMode === '5a' && 'x - (2/(3 × 5) + 2/(5 × 7) + ... + 2/(97 × 99)) = 1/99'}
+                <div className="text-base sm:text-lg font-mono font-bold text-yellow-300 mt-1">
+                  {findXMode === '4a' && <MathText text="2/3 + 2/15 + 2/35 + ... + 2/(x × (x + 2)) = 398/399" />}
+                  {findXMode === '4b' && <MathText text="1/(1 × 5) + 1/(5 × 9) + 1/(9 × 13) + ... + 1/(x × (x + 4)) = 11/45" />}
+                  {findXMode === '4c' && <MathText text="1/10 + 1/40 + 1/88 + ... + 1/(x × (x + 3)) = 33/202" />}
+                  {findXMode === '5a' && <MathText text="x - (2/(3 × 5) + 2/(5 × 7) + ... + 2/(97 × 99)) = 1/99" />}
                 </div>
               </div>
 
@@ -1338,7 +1371,7 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                     </div>
 
                     <div className="p-3 bg-purple-950/60 border border-purple-500/30 rounded-xl space-y-1">
-                      <span className="text-amber-300 font-bold block">Bước 3: Triệt tiêu 1/99 hai vế</span>
+                      <span className="text-amber-300 font-bold block"><MathText text="Bước 3: Triệt tiêu 1/99 hai vế" /></span>
                       <p className="text-yellow-300 font-bold text-base flex items-center flex-wrap">
                         <span>➔ x</span>
                         <MathOp className="text-rose-300">−</MathOp>
@@ -1356,11 +1389,11 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
               {/* Conclusion Box */}
               <div className="p-3 bg-gradient-to-r from-purple-950 to-indigo-950 rounded-xl border border-yellow-400/60 text-center">
                 <span className="text-xs text-purple-200 block">Kết luận:</span>
-                <span className="font-mono text-xl text-yellow-300 font-black">
+                <span className="font-mono text-xl text-yellow-300 font-black inline-flex items-center justify-center">
                   {findXMode === '4a' && 'x = 397'}
                   {findXMode === '4b' && 'x = 41'}
                   {findXMode === '4c' && 'x = 98'}
-                  {findXMode === '5a' && 'x = 1/3'}
+                  {findXMode === '5a' && <MathText text="x = 1/3" />}
                 </span>
               </div>
             </div>
@@ -1372,49 +1405,49 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
         {/* ========================================================================= */}
         {activeMode === 'advanced-transform' && (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               <button
                 onClick={() => setAdvMode('6a')}
-                className={`p-2.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
+                className={`p-2.5 rounded-xl text-xs font-bold transition text-left cursor-pointer ${
                   advMode === '6a'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                Bài 6a: 1/5 + 1/20 + 1/44 + ... + 1/230
+                <MathText text="Bài 6a: 1/5 + 1/20 + 1/44 + ... + 1/230" />
               </button>
 
               <button
                 onClick={() => setAdvMode('6b')}
-                className={`p-2.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
+                className={`p-2.5 rounded-xl text-xs font-bold transition text-left cursor-pointer ${
                   advMode === '6b'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                Bài 6b: 1/30 + 1/70 + 1/126 + ... + 1/390
+                <MathText text="Bài 6b: 1/30 + 1/70 + 1/126 + ... + 1/390" />
               </button>
 
               <button
                 onClick={() => setAdvMode('6c')}
-                className={`p-2.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
+                className={`p-2.5 rounded-xl text-xs font-bold transition text-left cursor-pointer ${
                   advMode === '6c'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'bg-white border border-slate-300 text-slate-700 hover:bg-purple-50'
                 }`}
               >
-                Bài 6c: 1/9 + 1/45 + 1/105 + ... + 1/1449
+                <MathText text="Bài 6c: 1/9 + 1/45 + 1/105 + ... + 1/1449" />
               </button>
 
               <button
                 onClick={() => setAdvMode('challenge')}
-                className={`p-2.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
+                className={`p-2.5 rounded-xl text-xs font-bold transition text-left cursor-pointer ${
                   advMode === 'challenge'
                     ? 'bg-amber-600 text-white shadow-sm'
                     : 'bg-white border border-amber-300 text-amber-900 hover:bg-amber-50'
                 }`}
               >
-                ⭐ Thử thách: 3/2 + 7/6 + 13/12 + ... + 421/420
+                <MathText text="⭐ Thử thách: 3/2 + 7/6 + 13/12 + ... + 421/420" />
               </button>
             </div>
 
@@ -1424,11 +1457,11 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
                 <span className="text-xs font-mono text-purple-300 uppercase tracking-wide">
                   {advMode === 'challenge' ? 'Bài toán thử thách đặc biệt:' : 'Bài toán biến đổi nhân đôi mẫu:'}
                 </span>
-                <div className="text-lg font-mono font-bold text-yellow-300 mt-1">
-                  {advMode === '6a' && 'A = 1/5 + 1/20 + 1/44 + 1/77 + ... + 1/230'}
-                  {advMode === '6b' && 'B = 1/30 + 1/70 + 1/126 + 1/198 + 1/286 + 1/390'}
-                  {advMode === '6c' && 'C = 1/9 + 1/45 + 1/105 + 1/189 + ... + 1/1449'}
-                  {advMode === 'challenge' && 'A = 3/2 + 7/6 + 13/12 + 21/20 + ... + 421/420'}
+                <div className="text-base sm:text-lg font-mono font-bold text-yellow-300 mt-1">
+                  {advMode === '6a' && <MathText text="A = 1/5 + 1/20 + 1/44 + 1/77 + ... + 1/230" />}
+                  {advMode === '6b' && <MathText text="B = 1/30 + 1/70 + 1/126 + 1/198 + 1/286 + 1/390" />}
+                  {advMode === '6c' && <MathText text="C = 1/9 + 1/45 + 1/105 + 1/189 + ... + 1/1449" />}
+                  {advMode === 'challenge' && <MathText text="A = 3/2 + 7/6 + 13/12 + 21/20 + ... + 421/420" />}
                 </div>
               </div>
 
@@ -1646,11 +1679,11 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
               {/* Conclusion */}
               <div className="p-3 bg-gradient-to-r from-purple-950 to-indigo-950 rounded-xl border border-yellow-400/60 text-center">
                 <span className="text-xs text-purple-200 block">Đáp số bài toán:</span>
-                <span className="font-mono text-xl text-yellow-300 font-black">
-                  {advMode === '6a' && 'A = 7/23'}
-                  {advMode === '6b' && 'B = 1/15'}
-                  {advMode === '6c' && 'C = 17/81'}
-                  {advMode === 'challenge' && 'A = 440/21 (hoặc hỗn số 20 20/21)'}
+                <span className="font-mono text-xl text-yellow-300 font-black inline-flex items-center justify-center">
+                  {advMode === '6a' && <MathText text="A = 7/23" />}
+                  {advMode === '6b' && <MathText text="B = 1/15" />}
+                  {advMode === '6c' && <MathText text="C = 17/81" />}
+                  {advMode === 'challenge' && <MathText text="A = 440/21 (hoặc hỗn số 20 20/21)" />}
                 </span>
               </div>
             </div>
@@ -1715,7 +1748,7 @@ export const FractionSeriesVisualizer: React.FC<FractionSeriesVisualizerProps> =
               <strong>Bước 1:</strong> Xác định khoảng cách <em>k</em> giữa hai thừa số ở mẫu số.
             </li>
             <li>
-              <strong>Bước 2:</strong> So sánh tử số <em>m</em> với khoảng cách <em>k</em>. Nếu <em>m = k</em>, áp dụng trực tiếp công thức sai phân. Nếu <em>m ≠ k</em>, rút hệ số (<em>m / k</em>) ra ngoài dấu ngoặc.
+              <strong>Bước 2:</strong> So sánh tử số <em>m</em> với khoảng cách <em>k</em>. Nếu <em>m = k</em>, áp dụng trực tiếp công thức sai phân. Nếu <em>m ≠ k</em>, rút hệ số <MathFraction num="m" den="k" /> ra ngoài dấu ngoặc.
             </li>
             <li>
               <strong>Bước 3:</strong> Khai triển hiệu các phân số và triệt tiêu các cặp đối nhau ở giữa, chỉ giữ lại <span className="font-bold text-purple-900">phân số đầu tiên trừ đi phân số cuối cùng</span>.

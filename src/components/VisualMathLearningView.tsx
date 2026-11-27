@@ -511,6 +511,7 @@ export const VisualMathLearningView: React.FC<VisualMathLearningViewProps> = ({
     solved?: boolean;
   } | null>(null);
 
+  const [isTopicsExpanded, setIsTopicsExpanded] = useState<boolean>(true);
   const workbenchRef = useRef<HTMLDivElement>(null);
 
   // Sync initial topic
@@ -707,7 +708,7 @@ export const VisualMathLearningView: React.FC<VisualMathLearningViewProps> = ({
       {/* Topics Selection Grid & Filter Section */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
             <span className="text-sm sm:text-base font-black uppercase tracking-wider text-[#1D4ED8]">
               BỘ CHUYÊN ĐỀ TRỰC QUAN ({filteredTopics.length}/{TOPICS.length} DẠNG TOÁN):
             </span>
@@ -716,6 +717,12 @@ export const VisualMathLearningView: React.FC<VisualMathLearningViewProps> = ({
                 {selectedGrade}
               </span>
             )}
+            <button
+              onClick={() => setIsTopicsExpanded(!isTopicsExpanded)}
+              className="px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-xs font-bold cursor-pointer transition-colors"
+            >
+              {isTopicsExpanded ? 'Thu gọn danh sách ▲' : 'Mở danh sách 27 chuyên đề ▼'}
+            </button>
           </div>
 
           {/* Search box within topics */}
@@ -723,7 +730,10 @@ export const VisualMathLearningView: React.FC<VisualMathLearningViewProps> = ({
             <input
               type="text"
               value={internalSearch}
-              onChange={(e) => setInternalSearch(e.target.value)}
+              onChange={(e) => {
+                setInternalSearch(e.target.value);
+                if (!isTopicsExpanded) setIsTopicsExpanded(true);
+              }}
               placeholder="Tìm nhanh: Bờ hồ, Trồng cây, Phân số, Tuổi, Đo góc..."
               className="w-full bg-[#F8FAFC] text-[#0F172A] text-sm font-semibold px-3.5 py-2 pl-9 rounded-xl border border-slate-200 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 shadow-2xs placeholder-slate-400"
             />
@@ -740,69 +750,71 @@ export const VisualMathLearningView: React.FC<VisualMathLearningViewProps> = ({
         </div>
 
         {/* 27 Topic Cards Grid */}
-        {filteredTopics.length === 0 ? (
-          <div className="py-10 text-center bg-blue-50/50 rounded-2xl border-2 border-dashed border-blue-200">
-            <p className="text-base font-bold text-[#1D4ED8]">
-              Không tìm thấy chuyên đề trực quan nào khớp với từ khóa "{activeSearch}"
-            </p>
-            <button
-              onClick={() => {
-                setInternalSearch('');
-                if (setSelectedGrade) setSelectedGrade('ALL');
-              }}
-              className="mt-3 px-4 py-2 bg-[#2563EB] text-white text-sm font-bold rounded-xl cursor-pointer shadow-xs hover:bg-[#1D4ED8]"
-            >
-              Xem lại tất cả 27 chuyên đề
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-            {filteredTopics.map((item) => {
-              const Icon = item.icon;
-              const isSelected = activeTopic === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelectTopic(item.id)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between cursor-pointer group ${
-                    isSelected
-                      ? 'bg-blue-50/90 border-[#2563EB] ring-2 ring-[#2563EB] shadow-md scale-[1.01]'
-                      : 'bg-white border-slate-200 hover:border-[#2563EB] hover:bg-blue-50/30 hover:shadow-xs'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${item.color} shadow-xs group-hover:scale-105 transition-transform`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
+        {isTopicsExpanded && (
+          filteredTopics.length === 0 ? (
+            <div className="py-10 text-center bg-blue-50/50 rounded-2xl border-2 border-dashed border-blue-200">
+              <p className="text-base font-bold text-[#1D4ED8]">
+                Không tìm thấy chuyên đề trực quan nào khớp với từ khóa "{activeSearch}"
+              </p>
+              <button
+                onClick={() => {
+                  setInternalSearch('');
+                  if (setSelectedGrade) setSelectedGrade('ALL');
+                }}
+                className="mt-3 px-4 py-2 bg-[#2563EB] text-white text-sm font-bold rounded-xl cursor-pointer shadow-xs hover:bg-[#1D4ED8]"
+              >
+                Xem lại tất cả 27 chuyên đề
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
+              {filteredTopics.map((item) => {
+                const Icon = item.icon;
+                const isSelected = activeTopic === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleSelectTopic(item.id)}
+                    className={`p-3 sm:p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between cursor-pointer group ${
+                      isSelected
+                        ? 'bg-blue-50/90 border-[#2563EB] ring-2 ring-[#2563EB] shadow-md scale-[1.01]'
+                        : 'bg-white border-slate-200 hover:border-[#2563EB] hover:bg-blue-50/30 hover:shadow-xs'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <div
+                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${item.color} shadow-xs group-hover:scale-105 transition-transform`}
+                        >
+                          <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+                        </div>
+                        <span className={`text-xs font-black px-2 py-0.5 rounded-full ${
+                          isSelected ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {item.gradeLabel}
+                        </span>
                       </div>
-                      <span className={`text-xs font-black px-2 py-0.5 rounded-full ${
-                        isSelected ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-700'
-                      }`}>
-                        {item.gradeLabel}
+
+                      <div className="text-sm sm:text-base font-extrabold text-[#0F172A] leading-snug line-clamp-2 group-hover:text-[#1D4ED8]">
+                        {item.title}
+                      </div>
+
+                      <div className="text-xs text-slate-600 line-clamp-1 mt-1">
+                        {item.highlightText}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 sm:mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="text-[#1D4ED8] font-bold truncate">{item.categoryLabel}</span>
+                      <span className={`font-black shrink-0 ml-1 ${isSelected ? 'text-[#F97316]' : 'text-slate-500 group-hover:text-[#2563EB]'}`}>
+                        {isSelected ? 'Đang học ✓' : 'Mở →'}
                       </span>
                     </div>
-
-                    <div className="text-sm sm:text-base font-extrabold text-[#0F172A] leading-snug line-clamp-2 group-hover:text-[#1D4ED8]">
-                      {item.title}
-                    </div>
-
-                    <div className="text-xs text-slate-600 line-clamp-1 mt-1">
-                      {item.highlightText}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="text-[#1D4ED8] font-bold truncate">{item.categoryLabel}</span>
-                    <span className={`font-black shrink-0 ml-1 ${isSelected ? 'text-[#F97316]' : 'text-slate-500 group-hover:text-[#2563EB]'}`}>
-                      {isSelected ? 'Đang học ✓' : 'Mở →'}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          )
         )}
       </div>
 

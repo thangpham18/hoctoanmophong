@@ -253,24 +253,24 @@ export const RatioVisualizer: React.FC<RatioVisualizerProps> = ({ onSelectProble
         </div>
 
         {/* VÙNG VẼ SƠ ĐỒ ĐOẠN THẲNG KÈM DẤU MÓC ÔM BÊN PHẢI CHUẨN SGK */}
-        <div className="p-6 bg-slate-50/90 rounded-2xl border border-slate-200/90 overflow-x-auto print:overflow-visible">
-          <div className="w-full min-w-[580px] py-2">
+        <div className="p-3.5 sm:p-6 bg-slate-50/90 rounded-2xl border border-slate-200/90">
+          <div className="w-full py-2">
             
             {/* Flex Layout: Cột vẽ các đoạn thẳng bên trái + Cột Dấu Móc Tổng bên phải */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               
               {/* CỘT TRÁI: HAI ĐOẠN THẲNG SỐ BÉ & SỐ LỚN */}
-              <div className="flex-1 space-y-10 relative">
+              <div className="flex-1 space-y-8 sm:space-y-10 relative">
 
                 {/* TẦNG 1: SỐ BÉ */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-slate-800">
                     <span className="text-blue-950 font-black text-sm flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" />
                       Số bé:
                     </span>
                     <span className="text-blue-900 font-mono text-xs">
-                      [Chia làm <strong className="text-blue-700 font-black">{partsSmall}</strong> phần bằng nhau]
+                      [Chia <strong className="text-blue-700 font-black">{partsSmall}</strong> phần]
                     </span>
                   </div>
 

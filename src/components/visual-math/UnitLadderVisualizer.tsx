@@ -719,8 +719,8 @@ export const UnitLadderVisualizer: React.FC<UnitLadderVisualizerProps> = ({ onSe
         </div>
 
         {/* Visual Ladder Steps */}
-        <div className="overflow-x-auto py-2">
-          <div className="min-w-[500px] flex items-end justify-between gap-2 h-36 px-2">
+        <div className="py-2">
+          <div className="w-full flex items-end justify-between gap-1 sm:gap-2 h-36 px-1 sm:px-2">
             {conf.units.map((u, i) => {
               const isSource = i === safeFrom;
               const isTarget = i === safeTo;

@@ -226,9 +226,9 @@ export const TreeVisualizer: React.FC<TreeVisualizerProps> = ({ onSelectProblemT
         </div>
 
         {/* Visual Road / Strip */}
-        <div className="bg-slate-800/80 border border-emerald-500/30 rounded-2xl p-4 overflow-x-auto">
+        <div className="bg-slate-800/80 border border-emerald-500/30 rounded-2xl p-3 sm:p-4 overflow-x-auto">
           {treeCase !== 'closed' ? (
-            <div className="min-w-[400px] flex items-center justify-between relative py-6">
+            <div className="w-full flex items-center justify-between relative py-6">
               {/* Road line */}
               <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-4 bg-amber-900/60 rounded-full border-y border-amber-500/30" />
 

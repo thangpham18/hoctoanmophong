@@ -22,7 +22,7 @@ import {
   Info,
 } from 'lucide-react';
 import { GradeLevel } from '../../types';
-import { MathFraction, MathOp } from './MathFraction';
+import { MathFraction, MathOp, MathText } from './MathFraction';
 import { getExactFraction, formatExactQuotientString } from '../../utils/exactMath';
 
 interface FractionRatioDiagramVisualizerProps {
@@ -343,9 +343,9 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
               </div>
             </div>
 
-            <p className="text-base font-semibold text-slate-900 leading-relaxed italic bg-amber-50/50 p-4 rounded-xl border border-amber-200/70">
-              &quot;{dynamicStory}&quot;
-            </p>
+            <div className="text-base font-semibold text-slate-900 leading-relaxed italic bg-amber-50/50 p-4 rounded-xl border border-amber-200/70">
+              &quot;<MathText text={dynamicStory} />&quot;
+            </div>
           </div>
 
           {/* ⚙️ INTERACTIVE CUSTOMIZER PANEL (CHO PHÉP THAY ĐỔI SỐ LIỆU ĐỂ RA KẾT QUẢ MỚI) - Hidden in PDF/print */}
@@ -411,8 +411,10 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                       className="w-16 px-2.5 py-1.5 border rounded-lg text-center font-extrabold text-base text-blue-700 bg-blue-50/50"
                     />
                   </div>
-                  <p className="text-xs text-slate-600 font-medium">
-                    Chiếm {day1Num}/{day1Den} tổng số ({( (day1Num / day1Den) * 100 ).toFixed(1)}%)
+                  <p className="text-xs text-slate-600 font-medium flex items-center flex-wrap gap-1">
+                    <span>Chiếm</span>
+                    <MathFraction num={day1Num} den={day1Den} />
+                    <span>tổng số ({((day1Num / day1Den) * 100).toFixed(1)}%)</span>
                   </p>
                 </div>
 
@@ -446,8 +448,10 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                       className="w-16 px-2.5 py-1.5 border rounded-lg text-center font-extrabold text-base text-amber-700 bg-amber-50/50"
                     />
                   </div>
-                  <p className="text-xs text-slate-600 font-medium">
-                    Chiếm {day2Num}/{day2Den} số còn lại sau ngày 1
+                  <p className="text-xs text-slate-600 font-medium flex items-center flex-wrap gap-1">
+                    <span>Chiếm</span>
+                    <MathFraction num={day2Num} den={day2Den} />
+                    <span>số còn lại sau ngày 1</span>
                   </p>
                 </div>
 
@@ -568,7 +572,7 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
           </div>
 
           {/* 2.1 SƠ ĐỒ PHÂN TÍCH ĐỀ BÀI (STATE FLOW / DẠNG LUỒNG HÌNH TRÒN GIỐNG MATHEXPRESS) */}
-          <div className="bg-gradient-to-br from-white to-amber-50/40 rounded-2xl border border-amber-200 p-5 shadow-xs space-y-4">
+          <div className="bg-gradient-to-br from-white to-amber-50/40 rounded-2xl border border-amber-200 p-3.5 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm sm:text-base font-black uppercase text-red-600 tracking-wider flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
@@ -579,9 +583,87 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
               </span>
             </div>
 
-            {/* Visual Circular Flow Diagram */}
-            <div className="py-5 px-2 overflow-x-auto print:overflow-visible touch-scroll">
-              <div className="w-full min-w-[660px] flex items-center justify-between relative">
+            {/* Visual Circular Flow Diagram: 2x2 Grid on Mobile, 1 Row on Tablet/Desktop */}
+            <div className="py-2 sm:py-5 px-1 sm:px-2">
+              {/* Mobile Compact 2x2 Flow (< 768px): fits 100% width with zero horizontal scrolling */}
+              <div className="md:hidden grid grid-cols-2 gap-2.5">
+                {/* Step 1: Ban đầu -> Ngày 1 */}
+                <div className="bg-white rounded-2xl border-2 border-blue-500 p-3 shadow-2xs flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-black text-xs">
+                      1. Ban đầu
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-500">➔ Ngày 1</span>
+                  </div>
+                  <div className="my-2 text-center">
+                    <div className="text-xs font-bold text-slate-600">Tổng số {itemUnit}:</div>
+                    <div className="text-base font-black text-blue-700">
+                      {totalAmount} {itemUnit}
+                    </div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-100 text-xs font-bold text-red-600 flex items-center justify-center flex-wrap gap-0.5">
+                    <span>Ngày 1: −</span>
+                    <MathFraction num={day1Num} den={day1Den} />
+                    <span>tổng số</span>
+                  </div>
+                </div>
+
+                {/* Step 2: Còn lại sau Ngày 1 -> Ngày 2 */}
+                <div className="bg-white rounded-2xl border-2 border-amber-500 p-3 shadow-2xs flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black text-xs">
+                      2. Sau Ngày 1
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-500">➔ Ngày 2</span>
+                  </div>
+                  <div className="my-2 text-center">
+                    <div className="text-xs font-bold text-slate-600">Còn lại sau Ngày 1:</div>
+                    <div className="text-base font-black text-amber-700">
+                      {remainderAfterDay1} {itemUnit}
+                    </div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-100 text-xs font-bold text-red-600 flex items-center justify-center flex-wrap gap-0.5">
+                    <span>Ngày 2: −</span>
+                    <MathFraction num={day2Num} den={day2Den} />
+                    <span>còn lại{day2Extra > 0 ? ` − ${day2Extra}` : ''}</span>
+                  </div>
+                </div>
+
+                {/* Step 3: Còn lại sau Ngày 2 -> Ngày 3 */}
+                <div className="bg-white rounded-2xl border-2 border-purple-500 p-3 shadow-2xs flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-black text-xs">
+                      3. Sau Ngày 2
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-500">➔ Ngày 3</span>
+                  </div>
+                  <div className="my-2 text-center">
+                    <div className="text-xs font-bold text-slate-600">Còn lại sau Ngày 2:</div>
+                    <div className="text-base font-black text-purple-700">
+                      {day3Final} {itemUnit}
+                    </div>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-100 text-xs font-bold text-red-600 text-center">
+                    Ngày 3: − {day3Amount} {itemUnit}
+                  </div>
+                </div>
+
+                {/* Step 4: Kết thúc = 0 */}
+                <div className="bg-emerald-50/90 rounded-2xl border-2 border-emerald-600 p-3 shadow-2xs flex flex-col items-center justify-center text-center">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-950 font-black text-xs mb-1">
+                    4. Kết thúc
+                  </span>
+                  <div className="text-2xl font-black text-emerald-800 leading-none my-1">
+                    0 {itemUnit}
+                  </div>
+                  <span className="text-xs font-bold text-emerald-700">
+                    Thu hoạch vừa hết!
+                  </span>
+                </div>
+              </div>
+
+              {/* Desktop / Tablet Circular Flow (>= 768px) */}
+              <div className="hidden md:flex w-full items-center justify-between relative">
                 {/* Node 1: Initial */}
                 <div className="flex flex-col items-center z-10">
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white border-2 border-blue-600 shadow-sm flex flex-col items-center justify-center text-center p-2.5">
@@ -596,8 +678,10 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
 
                 {/* Arrow 1 */}
                 <div className="flex-1 flex flex-col items-center px-2 z-10">
-                  <div className="text-xs sm:text-sm font-bold text-red-600 mb-1.5 text-center">
-                    - {day1Num}/{day1Den} {itemUnit}
+                  <div className="text-xs sm:text-sm font-bold text-red-600 mb-1.5 text-center flex items-center justify-center flex-wrap gap-0.5">
+                    <span>−</span>
+                    <MathFraction num={day1Num} den={day1Den} />
+                    <span>{itemUnit}</span>
                   </div>
                   <div className="w-full flex items-center">
                     <div className="h-0.5 w-full bg-slate-300 relative">
@@ -623,9 +707,10 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
 
                 {/* Arrow 2 */}
                 <div className="flex-1 flex flex-col items-center px-2 z-10">
-                  <div className="text-xs sm:text-sm font-bold text-red-600 mb-1.5 text-center">
-                    - {day2Num}/{day2Den} còn lại sau ngày 1
-                    {day2Extra > 0 && ` - ${day2Extra} ${itemUnit}`}
+                  <div className="text-xs sm:text-sm font-bold text-red-600 mb-1.5 text-center flex items-center justify-center flex-wrap gap-0.5">
+                    <span>−</span>
+                    <MathFraction num={day2Num} den={day2Den} />
+                    <span>còn lại sau ngày 1{day2Extra > 0 ? ` − ${day2Extra} ${itemUnit}` : ''}</span>
                   </div>
                   <div className="w-full flex items-center">
                     <div className="h-0.5 w-full bg-slate-300 relative">
@@ -652,7 +737,7 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                 {/* Arrow 3 */}
                 <div className="flex-1 flex flex-col items-center px-2 z-10">
                   <div className="text-xs sm:text-sm font-bold text-red-600 mb-1.5 text-center">
-                    - {day3Amount} {itemUnit}
+                    − {day3Amount} {itemUnit}
                   </div>
                   <div className="w-full flex items-center">
                     <div className="h-0.5 w-full bg-slate-300 relative">
@@ -675,34 +760,34 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
             </div>
           </div>
 
-          {/* 2.2 SƠ ĐỒ ĐOẠN THẲNG 2 TẦNG (CĂN CHUẨN ĐỘ DÀI THEO CHIỀU DỌC ĐÚNG YÊU CẦU) */}
-          <div className="bg-white rounded-2xl border-2 border-blue-200/80 p-5 sm:p-6 shadow-sm space-y-6">
+          {/* 2.2 SƠ ĐỒ ĐOẠN THẲNG 2 TẦNG (CĂN CHUẨN ĐỘ DÀI THEO CHIỀU DỌC ĐÚNG YÊU CẦU & VỪA KHÍT MÀN HÌNH ĐIỆN THOẠI) */}
+          <div className="bg-white rounded-2xl border-2 border-blue-200/80 p-3.5 sm:p-6 shadow-sm space-y-5">
             <div className="border-b border-slate-100 pb-2">
               <h4 className="text-sm sm:text-base font-black uppercase text-red-600">
                 TA CÓ SƠ ĐỒ ĐOẠN THẲNG:
               </h4>
             </div>
 
-            {/* SƠ ĐỒ SVG ĐOẠN THẲNG CĂN CHUẨN */}
-            <div className="p-5 sm:p-6 bg-slate-50/70 rounded-2xl border border-slate-200 overflow-x-auto print:overflow-visible touch-scroll">
-              <div className="w-full min-w-[620px] space-y-12 py-2">
+            {/* SƠ ĐỒ ĐOẠN THẲNG CĂN CHUẨN - VỪA KHÍT 100% MÀN HÌNH ĐIỆN THOẠI & MÁY TÍNH (KHÔNG BỊ TRÀN NGANG) */}
+            <div className="p-3 sm:p-6 bg-slate-50/70 rounded-2xl border border-slate-200">
+              <div className="w-full space-y-8 sm:space-y-12 py-1 sm:py-2">
                 
                 {/* TẦNG 1: TỔNG SỐ VẬT PHẨM */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs sm:text-sm font-bold text-slate-800">
                     <span className="text-blue-950 font-black text-sm sm:text-base">
                       Tổng số {itemUnit}:
                     </span>
                     <span className="text-blue-900 font-mono text-xs sm:text-sm">
-                      [Chia làm <span className="font-black text-amber-700">{day1Den}</span> phần bằng nhau, Ngày 1 lấy <span className="font-black text-blue-700">{day1Num}</span> phần]
+                      [Chia <span className="font-black text-amber-700">{day1Den}</span> phần, Ngày 1 lấy <span className="font-black text-blue-700">{day1Num}</span> phần]
                     </span>
                   </div>
 
                   {/* Trục đoạn thẳng Tầng 1 */}
-                  <div className="relative pt-1 pb-7">
+                  <div className="relative pt-1 pb-2">
                     <div className="h-6 w-full flex items-center relative">
                       {/* Vạch chặn đầu trái */}
-                      <div className="w-1.5 h-6 bg-blue-950 rounded-sm z-10" />
+                      <div className="w-1.5 h-6 bg-blue-950 rounded-sm z-10 shrink-0" />
 
                       {/* Các phần bằng nhau của Tầng 1 */}
                       {Array.from({ length: day1Den }).map((_, idx) => {
@@ -724,16 +809,22 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                     </div>
 
                     {/* Ngoặc nét đứt bên dưới Tầng 1 */}
-                    <div className="w-full flex mt-1">
+                    <div className="w-full flex mt-1 items-start">
                       {/* Ngoặc Ngày 1 */}
                       <div
                         style={{ width: `${day1Percent}%` }}
                         className="flex flex-col items-center px-0.5"
                       >
-                        <div className="w-full border-b-2 border-x-2 border-emerald-500 rounded-b-xl h-3.5 border-dashed" />
-                        <span className="text-xs sm:text-sm font-black text-emerald-700 mt-1">
-                          Ngày 1 ({day1Num}/{day1Den} tổng số)
-                        </span>
+                        <div className="w-full border-b-2 border-x-2 border-emerald-500 rounded-b-xl h-3 sm:h-3.5 border-dashed" />
+                        <div className="text-xs sm:text-sm font-black text-emerald-700 mt-1 text-center leading-tight flex flex-col sm:flex-row items-center justify-center">
+                          <span>Ngày 1</span>
+                          <span className="inline-flex items-center">
+                            <span>(</span>
+                            <MathFraction num={day1Num} den={day1Den} />
+                            <span className="hidden sm:inline">tổng số</span>
+                            <span>)</span>
+                          </span>
+                        </div>
                       </div>
 
                       {/* Ngoặc Phần còn lại sau Ngày 1 */}
@@ -741,43 +832,45 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                         style={{ width: `${remainderPercent}%` }}
                         className="flex flex-col items-center px-0.5"
                       >
-                        <div className="w-full border-b-2 border-x-2 border-amber-500 rounded-b-xl h-3.5 border-dashed" />
-                        <span className="text-xs sm:text-sm font-black text-amber-800 mt-1">
-                          Còn lại sau Ngày 1 ({day1Den - day1Num}/{day1Den} tổng số)
-                        </span>
+                        <div className="w-full border-b-2 border-x-2 border-amber-500 rounded-b-xl h-3 sm:h-3.5 border-dashed" />
+                        <div className="text-xs sm:text-sm font-black text-amber-800 mt-1 text-center leading-tight flex flex-wrap items-center justify-center">
+                          <span>Còn lại sau Ngày 1 (</span>
+                          <MathFraction num={day1Den - day1Num} den={day1Den} />
+                          <span>tổng số)</span>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* TẦNG 2: SỐ CÒN LẠI SAU NGÀY 1 (ĐƯỢC ĐẶT VÀ CĂN THẲNG DƯỚI PHẦN CÒN LẠI CỦA TẦNG 1) */}
-                <div className="space-y-3 pt-2 relative">
+                <div className="space-y-2.5 sm:space-y-3 pt-2 relative">
                   {/* Đường dóng nét đứt màu đỏ dóng từ điểm cuối Ngày 1 ở Tầng 1 xuống vạch đầu Tầng 2 */}
                   <div
                     style={{ left: `${day1Percent}%` }}
-                    className="absolute -top-12 bottom-0 w-0.5 border-l-2 border-dashed border-red-500 pointer-events-none z-0"
+                    className="absolute -top-8 sm:-top-12 bottom-4 w-0.5 border-l-2 border-dashed border-red-500 pointer-events-none z-0"
                   />
                   {/* Đường dóng nét đứt từ mép phải Tầng 1 xuống mép phải Tầng 2 */}
                   <div
                     style={{ right: '0%' }}
-                    className="absolute -top-12 bottom-0 w-0.5 border-l-2 border-dashed border-slate-400 pointer-events-none z-0"
+                    className="absolute -top-8 sm:-top-12 bottom-4 w-0.5 border-l-2 border-dashed border-slate-400 pointer-events-none z-0"
                   />
 
                   {/* Nhãn Tầng 2 */}
-                  <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-800">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs sm:text-sm font-bold text-slate-800">
                     <span className="text-amber-950 font-black text-sm sm:text-base">
                       Số {itemUnit} còn lại sau Ngày 1:
                     </span>
                     <span className="text-amber-900 font-mono text-xs sm:text-sm">
-                      [Chia làm <span className="font-black text-amber-700">{day2Den}</span> phần {day2Extra > 0 ? `+ ${day2Extra} ${itemUnit}` : ''}]
+                      [Chia <span className="font-black text-amber-700">{day2Den}</span> phần{day2Extra > 0 ? ` + ${day2Extra} ${itemUnit}` : ''}]
                     </span>
                   </div>
 
-                  {/* Thanh đoạn thẳng Tầng 2: Căn chỉnh vị trí `margin-left` hoặc `width` đúng bằng phần còn lại */}
-                  <div className="relative pt-1 pb-7 w-full flex">
+                  {/* Thanh đoạn thẳng Tầng 2: Căn chỉnh vị trí đúng bằng phần còn lại */}
+                  <div className="relative pt-7 pb-2 w-full flex">
                     {/* Khoảng trống bên trái (Tương ứng độ dài Ngày 1) */}
                     <div style={{ width: `${day1Percent}%` }} className="shrink-0 relative">
-                      <div className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 italic">
+                      <div className="hidden sm:block absolute right-2 top-3 -translate-y-1/2 text-xs font-bold text-slate-500 italic">
                         ⟵ Gióng từ Ngày 1
                       </div>
                     </div>
@@ -821,19 +914,19 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                             />
                           )}
 
-                          {/* Cung nét đứt màu đỏ + chữ số cây nấm ở giữa đoạn thẳng nhỏ như ảnh mẫu */}
+                          {/* Cung nét đứt màu đỏ + chữ số cây nấm ở giữa đoạn thẳng nhỏ */}
                           {day2Extra > 0 && (
                             <div
                               style={{
                                 left: `${day2BasePercent}%`,
                                 width: `${extraOffsetPercent}%`,
                               }}
-                              className="absolute -top-9 h-9 pointer-events-none z-30 flex flex-col items-center justify-end"
+                              className="absolute -top-8 h-8 pointer-events-none z-30 flex flex-col items-center justify-end"
                             >
-                              <span className="text-xs font-bold text-blue-900 mb-0.5 whitespace-nowrap">
-                                {day2Extra} {itemUnit}
+                              <span className="text-xs font-bold text-blue-900 mb-0.5 whitespace-nowrap bg-white/90 px-1 rounded">
+                                +{day2Extra} {itemUnit}
                               </span>
-                              <svg className="w-full h-4 overflow-visible" viewBox="0 0 100 20" preserveAspectRatio="none">
+                              <svg className="w-full h-3.5 overflow-visible" viewBox="0 0 100 20" preserveAspectRatio="none">
                                 <defs>
                                   <marker
                                     id="red-arrow-head"
@@ -874,34 +967,34 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                         <div className="w-1.5 h-6 bg-amber-950 rounded-sm z-20 shrink-0" />
                       </div>
 
-                      {/* Ngoặc bên dưới Tầng 2 */}
-                      <div className="w-full relative h-14 mt-1">
+                      {/* Ngoặc bên dưới Tầng 2: Sử dụng Flex tự nhiên thay vì absolute h-14 để không bao giờ bị tràn hoặc cắt chữ */}
+                      <div className="w-full flex items-start mt-1">
                         {/* Ngoặc Ngày 2 (Từ đầu 0% đến đúng thanh dấu màu đỏ) */}
                         <div
                           style={{
-                            left: '0%',
                             width: `${redMarkerPercent}%`,
                           }}
-                          className="absolute top-0 flex flex-col items-center px-1"
+                          className="flex flex-col items-center px-0.5"
                         >
-                          <div className="w-full border-b-2 border-x-2 border-blue-500 rounded-b-xl h-3.5 border-dashed" />
-                          <span className="text-xs sm:text-sm font-black text-blue-800 mt-1 text-center leading-tight">
-                            Ngày 2 ({day2Num}/{day2Den} còn lại{day2Extra > 0 ? ` + ${day2Extra} ${itemUnit}` : ''})
-                          </span>
+                          <div className="w-full border-b-2 border-x-2 border-blue-500 rounded-b-xl h-3 sm:h-3.5 border-dashed" />
+                          <div className="text-xs sm:text-sm font-black text-blue-800 mt-1 text-center leading-tight flex flex-wrap items-center justify-center">
+                            <span>Ngày 2 (</span>
+                            <MathFraction num={day2Num} den={day2Den} />
+                            <span>{day2Extra > 0 ? `+ ${day2Extra}` : ''})</span>
+                          </div>
                         </div>
 
                         {/* Ngoặc Ngày 3 (Từ thanh dấu màu đỏ đến cuối đoạn thẳng 100%) */}
                         <div
                           style={{
-                            left: `${redMarkerPercent}%`,
                             width: `${day3BracketPercent}%`,
                           }}
-                          className="absolute top-0 flex flex-col items-center px-1"
+                          className="flex flex-col items-center px-0.5"
                         >
-                          <div className="w-full border-b-2 border-x-2 border-emerald-600 rounded-b-xl h-3.5 border-dashed" />
-                          <span className="text-xs sm:text-sm font-black text-emerald-800 mt-1 text-center leading-tight">
+                          <div className="w-full border-b-2 border-x-2 border-emerald-600 rounded-b-xl h-3 sm:h-3.5 border-dashed" />
+                          <div className="text-xs sm:text-sm font-black text-emerald-800 mt-1 text-center leading-tight">
                             Ngày 3 ({day3Amount} {itemUnit})
-                          </span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -939,9 +1032,12 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                     <div className="font-bold text-red-600">
                       {day3Amount} {day2Extra > 0 ? `+ ${day2Extra} = ${step1Sum}` : ''} ({itemUnit}) ứng với:
                     </div>
-                    <div className="font-mono font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                      <span>1 - {day2Num}/{day2Den} =</span>
-                      <span className="text-amber-800 font-black">{day2Den - day2Num}/{day2Den}</span>
+                    <div className="font-mono font-bold text-slate-900 flex items-center gap-1 flex-wrap">
+                      <span>1</span>
+                      <MathOp>−</MathOp>
+                      <MathFraction num={day2Num} den={day2Den} />
+                      <MathOp>=</MathOp>
+                      <MathFraction num={day2Den - day2Num} den={day2Den} className="text-amber-800 font-black" />
                       <span>(số {itemUnit} còn lại sau Ngày 1)</span>
                     </div>
                   </div>
@@ -971,9 +1067,12 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                     <div className="font-bold text-blue-900">
                       {remainderAfterDay1} {itemUnit} ứng với:
                     </div>
-                    <div className="font-mono font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                      <span>1 - {day1Num}/{day1Den} =</span>
-                      <span className="text-blue-800 font-black">{day1Den - day1Num}/{day1Den}</span>
+                    <div className="font-mono font-bold text-slate-900 flex items-center gap-1 flex-wrap">
+                      <span>1</span>
+                      <MathOp>−</MathOp>
+                      <MathFraction num={day1Num} den={day1Den} />
+                      <MathOp>=</MathOp>
+                      <MathFraction num={day1Den - day1Num} den={day1Den} className="text-blue-800 font-black" />
                       <span>(tổng số {itemUnit})</span>
                     </div>
                   </div>
@@ -1038,7 +1137,7 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                 <span className="text-xs font-black uppercase">Dạng 1: Tìm tỉ số của 2 số</span>
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                Quy tắc: Muốn tìm tỉ số của a và b ta lấy a : b hoặc a/b.
+                <MathText text="Quy tắc: Muốn tìm tỉ số của a và b ta lấy a : b hoặc a/b." />
               </p>
             </button>
 
@@ -1062,7 +1161,7 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                 <span className="text-xs font-black uppercase">Dạng 2: Tìm giá trị phân số của một số</span>
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                Tìm a/b của X: Ta lấy X × a/b hay X chia cho b rồi nhân với a.
+                <MathText text="Tìm a/b của X: Ta lấy X × a/b hay X chia cho b rồi nhân với a." />
               </p>
             </button>
 
@@ -1086,7 +1185,7 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                 <span className="text-xs font-black uppercase">Dạng 3: Tìm một số khi biết giá trị phân số</span>
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                Tìm A biết a/b của A = X: Ta lấy X chia cho a rồi nhân với b.
+                <MathText text="Tìm A biết a/b của A = X: Ta lấy X chia cho a rồi nhân với b." />
               </p>
             </button>
           </div>
@@ -1099,8 +1198,10 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                   <h4 className="font-extrabold text-slate-900 text-sm sm:text-base flex items-center gap-2">
                     <span>DẠNG 2: TÌM GIÁ TRỊ PHÂN SỐ CỦA MỘT SỐ CHO TRƯỚC</span>
                   </h4>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Ví dụ trong phiếu: &quot;Tìm {basicA}/{basicB} của {basicX}&quot;
+                  <p className="text-xs text-slate-500 mt-0.5 flex items-center flex-wrap gap-1">
+                    <span>Ví dụ trong phiếu: &quot;Tìm</span>
+                    <MathFraction num={basicA} den={basicB} />
+                    <span>của {basicX}&quot;</span>
                   </p>
                 </div>
 
@@ -1460,9 +1561,9 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
               <span className="text-xs font-black uppercase text-purple-900 block mb-1">
                 ĐỀ BÀI MẪU (BÀI 8 - PHIẾU NÂNG CAO):
               </span>
-              <p className="text-xs text-slate-800 leading-relaxed italic">
-                &quot;Đầu năm, lớp 5A có số học sinh nam bằng 3/4 số học sinh nữ. Đến giữa năm có thêm 3 học sinh nam chuyển vào nên số học sinh nam lúc này bằng 9/10 số học sinh nữ. Tính tổng số học sinh lớp 5A lúc đầu năm.&quot;
-              </p>
+              <div className="text-xs text-slate-800 leading-relaxed italic">
+                &quot;<MathText text="Đầu năm, lớp 5A có số học sinh nam bằng 3/4 số học sinh nữ. Đến giữa năm có thêm 3 học sinh nam chuyển vào nên số học sinh nam lúc này bằng 9/10 số học sinh nữ. Tính tổng số học sinh lớp 5A lúc đầu năm." />&quot;
+              </div>
             </div>
 
             {/* Phân tích phương pháp */}
@@ -1487,8 +1588,13 @@ export const FractionRatioDiagramVisualizer: React.FC<FractionRatioDiagramVisual
                 <p className="text-xs text-slate-600">
                   Phân số chỉ 3 HS nam thêm vào so với số HS nữ:
                 </p>
-                <div className="font-mono text-xs font-black text-purple-700">
-                  9/10 - 3/4 = 3/20 (số HS nữ)
+                <div className="font-mono text-xs font-black text-purple-700 flex items-center flex-wrap gap-1">
+                  <MathFraction num="9" den="10" />
+                  <MathOp>−</MathOp>
+                  <MathFraction num="3" den="4" />
+                  <MathOp>=</MathOp>
+                  <MathFraction num="3" den="20" />
+                  <span>(số HS nữ)</span>
                 </div>
               </div>
 

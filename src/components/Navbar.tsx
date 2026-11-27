@@ -138,8 +138,42 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Filter Rows: Separate Grade Row & Category Row with flex-wrap so buttons never clip or overlap */}
-        <div className="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
+        {/* Mobile Compact Filters (< 768px): 2-column selector + search so sticky header stays super compact */}
+        <div className="md:hidden mt-2 pt-2 border-t border-slate-100 space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <select
+                value={selectedGrade}
+                onChange={(e) => setSelectedGrade(e.target.value as GradeLevel | 'ALL')}
+                aria-label="Chọn khối lớp"
+                className="w-full px-2.5 py-1.5 rounded-xl bg-blue-50/90 text-[#1D4ED8] border border-blue-200 font-black text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              >
+                {elementaryGrades.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.id === 'ALL' ? '🏫 Tất cả khối lớp (1-5)' : `🏫 Khối: ${g.label}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <select
+                value={activeCategory}
+                onChange={(e) => setActiveCategory(e.target.value as VisualCategory)}
+                aria-label="Chọn danh mục chuyên đề"
+                className="w-full px-2.5 py-1.5 rounded-xl bg-[#0F172A] text-white border border-slate-800 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    📚 {cat.label} ({cat.count})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Filter Rows (>= 768px): Separate Grade Row & Category Row with flex-wrap so buttons never clip or overlap */}
+        <div className="hidden md:block mt-2.5 pt-2.5 border-t border-slate-100 space-y-2">
           {/* Row 1: Grade selection pills */}
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-black uppercase text-[#1D4ED8] shrink-0 mr-1">
